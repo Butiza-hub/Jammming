@@ -35,6 +35,17 @@
   color: #E4A339;
 }
 
+.SearchResults-message {
+  margin: 0 0 0.75rem;
+  padding-left: 0.75rem;
+  border-left: 3px solid #E4A339;
+  color: #9FB8AE;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+
 @media (max-width: 1200px) {
   .SearchResults {
     width: auto;

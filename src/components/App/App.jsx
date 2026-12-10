@@ -6,11 +6,13 @@ import SavedPlaylists from '../SavedPlaylists/SavedPlaylists';
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog';
 import RotateOverlay from '../RotateOverlay/RotateOverlay';
 import './App.css';
-import MusicApi from '../../util/Spotify';
+import MusicApi from '../../util/MusicApi';
+import getSearchMessage from '../../util/searchMessage';
 
 function App() {
   const [searchResults, setSearchResults] = useState([]);
   const [lastSearchTerm, setLastSearchTerm] = useState('');
+  const [searchFailed, setSearchFailed] = useState(false);
 
   const [playlistName, setPlaylistName] = useState('New Playlist');
   const [playlistTracks, setPlaylistTracks] = useState([]);
@@ -29,6 +31,12 @@ function App() {
     { key: 'current', label: playlistName },
     ...savedPlaylists.map((playlist, index) => ({ key: index, label: playlist.name })),
   ];
+
+  const searchMessage = getSearchMessage({
+    searchTerm: lastSearchTerm,
+    resultCount: searchResults.length,
+    failed: searchFailed,
+  });
 
   function addTrackToPlaylist(track, destination) {
     if (destination === 'current') {
@@ -106,14 +114,24 @@ function App() {
   }
 
   function search(term) {
-    setLastSearchTerm(term);
-    MusicApi.search(term).then((results) => {
-      setSearchResults(results);
-    });
+    const trimmedTerm = term.trim();
+    setSearchFailed(false);
+    MusicApi.search(term)
+      .then((results) => {
+        setSearchResults(results);
+        setLastSearchTerm(trimmedTerm);
+      })
+      .catch(() => {
+        setSearchResults([]);
+        setLastSearchTerm('');
+        setSearchFailed(true);
+      });
   }
 
   function refreshResults() {
     setSearchResults([]);
+    setLastSearchTerm('');
+    setSearchFailed(false);
   }
 
   function togglePreview(track) {
@@ -209,6 +227,7 @@ function App() {
         <div className="App-columns">
           <SearchResults
             searchResults={searchResults}
+            message={searchMessage}
             onRefresh={refreshResults}
             onPlay={togglePreview}
             playingTrackId={playingTrackId}
