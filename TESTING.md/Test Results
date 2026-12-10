@@ -1,36 +1,97 @@
 # Jammming — Testing & Debugging Log
 
-This document records the manual testing process for Jammming, as part of Task 13 of the Codecademy React project.
+This document records the manual testing process for Jammming, including test cases, results, and notable issues encountered and resolved during development.
 
-## Testing approach
+## Testing Approach
 
-Testing was performed manually in the browser throughout development, using the browser DevTools Console to inspect state, errors, and stored data. Each core feature was tested individually after implementation, then re-verified together in a final end-to-end pass.
+Testing was performed manually in the browser throughout development.
 
-## Test cases and results
+Browser Developer Tools were used to inspect application behaviour, identify errors, and verify data stored in `localStorage`.
 
-| # | Test case | Steps | Expected result | Result |
-|---|---|---|---|---|
-| 1 | Search returns results | Type a query (e.g. "Flowers") into the search bar, click Search | Real track results from the iTunes Search API appear in the Results section | ✅ Pass |
-| 2 | Add track to playlist | Click "+" on a track in Results | Track appears in the Playlist section | ✅ Pass |
-| 3 | Duplicate prevention | Click "+" on the same track a second time | Track is not added twice; playlist count stays the same | ✅ Pass |
-| 4 | Remove track from playlist | Click "−" on a track in the Playlist | Track is removed from the Playlist section | ✅ Pass |
-| 5 | Rename playlist | Click into the playlist name field, type a new name | Name updates live as text is typed (controlled input) | ✅ Pass |
-| 6 | Save playlist | Add 2+ tracks, rename playlist, click "Save To Spotify" | Playlist resets to empty tracks and default name ("New Playlist") after saving | ✅ Pass |
-| 7 | Persistence after refresh | After saving, refresh the page, then run `JSON.parse(localStorage.getItem('savedPlaylists'))` in the console | Previously saved playlist(s) are still present in localStorage | ✅ Pass |
+Individual features were tested during implementation, followed by a final end-to-end check of the main application workflow.
 
-## Bugs found and fixed during development
+**Testing method:** Manual browser testing  
+**Automated test framework:** Not currently configured
 
-These issues came up during the build (Tasks 6–11) and were resolved before this formal test pass:
+## Test Cases and Results
 
-- **Duplicate `handleClick` function** in `Track.jsx` — two functions with the same name were declared during a debugging step, silently breaking the click handler. Fixed by removing the duplicate.
-- **Missing `onRemove` prop** — `Playlist` component wasn't receiving the `removeTrack` function from `App`, so "remove" buttons didn't render or function. Fixed by explicitly passing `onRemove={removeTrack}`.
-- **Spotify's Implicit Grant Flow deprecated** — the authorization flow originally specified by the course no longer works (Spotify shut it down in November 2025). Migrated to Authorization Code with PKCE.
-- **`127.0.0.1` unreachable on Vite dev server** — after a system restart, Vite's dev server only bound to `localhost`, not `127.0.0.1`, which Spotify's redirect URI required. Fixed by adding `server: { host: true }` to `vite.config.js`.
-- **Spotify Web API 403 error ("Active premium subscription required")** — as of February 2026, Spotify requires the developer app owner to have an active Premium subscription to use Development Mode apps. Since this project uses a free-tier account, the Spotify Search and Playlist endpoints are inaccessible. Migrated search functionality to the iTunes Search API (free, no authentication required) as a substitute.
-- **True "Save to Spotify account" feature not possible** — as a consequence of the above, saving a playlist to an actual Spotify account isn't achievable under the current API access restrictions. Implemented local playlist saving via `localStorage` as a practical, working alternative. See README's "Future work" section.
+The following table records the original test cases and results.
 
-## Tools used
+| # | Test case | Expected result | Result |
+|---|---|---|---|
+| 1 | Search for tracks | Matching music results from the iTunes Search API appear. | ✅ Pass |
+| 2 | Add a track | The selected track appears in the current playlist. | ✅ Pass |
+| 3 | Duplicate prevention | Adding the same track again does not create a duplicate. | ✅ Pass |
+| 4 | Remove a track | The selected track is removed from the current playlist. | ✅ Pass |
+| 5 | Rename playlist | The playlist name updates as the user types. | ✅ Pass |
+| 6 | Save playlist | The playlist is saved locally and the current playlist resets to its default state. | ✅ Pass |
+| 7 | Persistence after refresh | Previously saved playlists remain available after refreshing the page. | ✅ Pass |
 
-- Browser DevTools (Console tab) — for reading error messages, inspecting `localStorage`, and confirming state changes
-- Manual click-through testing of every interactive element (search, add, remove, rename, save)
-- Git commit history as an implicit changelog of fixes applied
+## Additional Tests to Verify
+
+The following tests cover functionality added beyond the original course requirements. Their results should be updated after manual verification.
+
+| # | Test case | Expected result | Result |
+|---|---|---|---|
+| 8 | Play a track preview | An available preview plays when the user selects Play. | ✅ Pass |
+| 9 | Single-preview playback | Starting another preview pauses the previously playing track. | ✅ Pass |
+| 10 | Add to an existing playlist | The selected track is added to the chosen saved playlist. | ✅ Pass |
+| 11 | View saved playlists | Saved playlists display their names and track counts. | ✅ Pass |
+| 12 | Expand a saved playlist | The tracks belonging to the selected playlist are displayed. | ✅ Pending |
+| 13 | Remove a saved track | The selected track is removed from the saved playlist after confirmation. | Pending |
+| 14 | Delete a saved playlist | The selected playlist is deleted after confirmation. | Pending |
+| 15 | Cancel a deletion | Selecting No in the confirmation dialog leaves the playlist or track unchanged. | Pending |
+| 16 | Refresh search results | The current search results are cleared without reloading the application. | Pending |
+
+## Bugs Found and Fixed During Development
+
+The following issues were encountered during development and resolved before the current version.
+
+### Duplicate Function Declaration
+
+Two functions with the same `handleClick` name were declared in `Track.jsx`, interfering with the track click handler.
+
+**Resolution:** Removed the duplicate function declaration.
+
+### Missing Component Prop
+
+The `Playlist` component was not receiving the `removeTrack` function from `App`.
+
+**Resolution:** Passed the removal function through the `onRemove` prop.
+
+### Spotify Authentication Flow
+
+The original implementation used Spotify's Implicit Grant Flow, which was deprecated.
+
+**Resolution:** Migrated to the Authorization Code with PKCE flow before encountering further Spotify API access restrictions.
+
+### Local Development Server Address
+
+The Vite development server initially bound to `localhost` rather than the `127.0.0.1` address required by the original Spotify redirect URI.
+
+**Resolution:** Configured the Vite development server with `server: { host: true }`.
+
+### Spotify Web API Access Restrictions
+
+Spotify API requests returned a 403 error when the available developer account could not access the required endpoints.
+
+**Resolution:** Migrated music search to the iTunes Search API, removing the need for Spotify authentication.
+
+### Playlist Saving Without Spotify
+
+After migrating away from Spotify, saving playlists to a Spotify account was no longer available.
+
+**Resolution:** Implemented local playlist storage using `localStorage`, allowing users to save and manage playlists directly in the browser.
+
+## Tools Used
+
+- **Browser Developer Tools:** Inspecting errors, application behaviour, and stored data.
+- **Manual browser testing:** Checking interactive features and user workflows.
+- **JavaScript Console:** Inspecting `localStorage` using `JSON.parse(localStorage.getItem('savedPlaylists'))`.
+- **Git and GitHub:** Tracking development changes and reviewing commit history.
+
+## Testing Limitations
+
+Testing is currently performed manually. The project does not yet include an automated testing framework or automated test suite.
+
+ESLint is available through `npm run lint` for code-quality checks, but it does not replace functional application testing.

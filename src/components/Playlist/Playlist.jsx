@@ -48,7 +48,7 @@ function Playlist({ playlistName, playlistTracks, onRemove, onNameChange, onSave
         )}
       </div>
 
-      <button className="Playlist-save" onClick={onSave}>Save To Spotify</button>
+      <button className="Playlist-save" onClick={onSave}>Save Playlist</button>
     </div>
   );
 }

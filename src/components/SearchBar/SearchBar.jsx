@@ -8,19 +8,22 @@ function SearchBar({ onSearch }) {
     setTerm(event.target.value);
   }
 
-  function handleSearch() {
+  function handleSubmit(event) {
+    event.preventDefault();
     onSearch(term);
   }
 
   return (
-    <div className="SearchBar">
+    <form className="SearchBar" onSubmit={handleSubmit}>
       <input
-        placeholder="Enter A Song, Album, Artist, or Genre"
+        placeholder="Search by song or artist"
+        aria-label="Search for a song or artist"
         value={term}
         onChange={handleTermChange}
+        spellCheck={false}
       />
-      <button className="SearchButton" onClick={handleSearch}>Search</button>
-    </div>
+      <button className="SearchButton" type="submit">Search</button>
+    </form>
   );
 }
 
