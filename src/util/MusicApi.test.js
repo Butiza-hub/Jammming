@@ -76,3 +76,37 @@ describe('MusicApi.search', () => {
     expect(results).toHaveLength(1);
   });
 });
+
+  it('finds the song when the typed order is title then artist, with a hyphen', async () => {
+    mockItunes([track(1, 'Billie Jean', 'Michael Jackson')]);
+    const results = await MusicApi.search('billie jean - michael jackson');
+    expect(results.map((t) => t.artist)).toEqual(['Michael Jackson']);
+  });
+
+  it('ranks the real artist above a karaoke track with the artist in the title', async () => {
+    mockItunes([
+      track(1, 'Billie Jean (Originally Performed by Michael Jackson)', 'Karaoke Stars'),
+      track(2, 'Billie Jean', 'Michael Jackson'),
+    ]);
+    const results = await MusicApi.search('billie jean michael jackson');
+    expect(results[0].artist).toBe('Michael Jackson');
+  });
+
+  it('finds the song when only the artist is misspelled and there is no hyphen', async () => {
+    mockItunes([track(1, 'Billie Jean', 'Michael Jackson')]);
+    const results = await MusicApi.search('billie jean micheal jackson');
+    expect(results).toHaveLength(1);
+  });
+
+  it('finds the song when both the artist and the title are misspelled', async () => {
+    mockItunes([track(1, 'Billie Jean', 'Michael Jackson')]);
+    const results = await MusicApi.search('Micheal Jacksn - Bilie Jean');
+    expect(results).toHaveLength(1);
+  });
+
+  it('sends everything the user typed to iTunes, not just the title', async () => {
+    mockItunes([]);
+    await MusicApi.search('Micheal Jackson - Billie Jean');
+    const url = fetch.mock.calls[0][0];
+    expect(url).toContain('term=Micheal%20Jackson%20Billie%20Jean');
+  });
