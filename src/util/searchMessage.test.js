@@ -39,4 +39,46 @@ describe('getSearchMessage', () => {
     expect(message).toMatch(/connection/i);
     expect(message).not.toMatch(/no songs found/i);
   });
+
+  describe('while a search is running', () => {
+    it('says what is being searched for', () => {
+      const message = getSearchMessage({
+        searchTerm: '',
+        resultCount: 0,
+        failed: false,
+        searchingFor: 'billie jean',
+      });
+      expect(message).toBe('Searching for "billie jean"…');
+    });
+
+    it('replaces an older no-results message', () => {
+      const message = getSearchMessage({
+        searchTerm: 'qqqzzz',
+        resultCount: 0,
+        failed: false,
+        searchingFor: 'billie jean',
+      });
+      expect(message).toBe('Searching for "billie jean"…');
+    });
+
+    it('replaces an older failure message', () => {
+      const message = getSearchMessage({
+        searchTerm: '',
+        resultCount: 0,
+        failed: true,
+        searchingFor: 'billie jean',
+      });
+      expect(message).toBe('Searching for "billie jean"…');
+    });
+
+    it('shows nothing extra when no search is running', () => {
+      const message = getSearchMessage({
+        searchTerm: '',
+        resultCount: 0,
+        failed: false,
+        searchingFor: null,
+      });
+      expect(message).toBe('');
+    });
+  });
 });

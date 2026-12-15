@@ -1,4 +1,8 @@
-function getSearchMessage({ searchTerm, resultCount, failed }) {
+function getSearchMessage({ searchTerm, resultCount, failed, searchingFor }) {
+  if (searchingFor) {
+    return `Searching for "${searchingFor}"…`;
+  }
+
   if (failed) {
     return "Couldn't reach iTunes. Check your internet connection and try again.";
   }

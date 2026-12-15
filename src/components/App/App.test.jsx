@@ -88,4 +88,90 @@ describe('App search', () => {
 
     expect(screen.queryByText(/Thriller/)).toBeNull();
   });
+
+  it('shows a searching message while a search is loading', async () => {
+    const user = userEvent.setup();
+    const pending = deferred();
+    MusicApi.search.mockReturnValueOnce(pending.promise);
+
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: /search/i }), 'Thriller{Enter}');
+
+    expect(screen.queryByText('Searching for "Thriller"…')).not.toBeNull();
+  });
+
+  it('removes the searching message when results arrive', async () => {
+    const user = userEvent.setup();
+    const pending = deferred();
+    MusicApi.search.mockReturnValueOnce(pending.promise);
+
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: /search/i }), 'Thriller{Enter}');
+    expect(screen.queryByText(/Searching for/)).not.toBeNull();
+
+    await act(async () => {
+      pending.resolve([track('1', 'Thriller')]);
+    });
+
+    expect(screen.queryByText(/Searching for/)).toBeNull();
+  });
+
+  it('keeps the newest search message when an older search finishes first', async () => {
+    const user = userEvent.setup();
+    const slow = deferred();
+    const fast = deferred();
+    MusicApi.search
+      .mockReturnValueOnce(slow.promise)
+      .mockReturnValueOnce(fast.promise);
+
+    render(<App />);
+    const box = screen.getByRole('textbox', { name: /search/i });
+    await user.type(box, 'Thriller{Enter}');
+    await user.clear(box);
+    await user.type(box, 'Purple Rain{Enter}');
+
+    await act(async () => {
+      slow.resolve([track('1', 'Thriller')]);
+    });
+    expect(screen.queryByText('Searching for "Purple Rain"…')).not.toBeNull();
+
+    await act(async () => {
+      fast.resolve([track('2', 'Purple Rain')]);
+    });
+    expect(screen.queryByText(/Searching for/)).toBeNull();
+  });
+
+  it('removes the searching message when Refresh is clicked', async () => {
+    const user = userEvent.setup();
+    const pending = deferred();
+    MusicApi.search.mockReturnValueOnce(pending.promise);
+
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: /search/i }), 'Thriller{Enter}');
+    expect(screen.queryByText(/Searching for/)).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: /refresh/i }));
+
+    expect(screen.queryByText(/Searching for/)).toBeNull();
+  });
+
+  it('swaps the searching message for the offline message when the search fails', async () => {
+    const user = userEvent.setup();
+    let fail;
+    const pending = new Promise((_, reject) => {
+      fail = reject;
+    });
+    MusicApi.search.mockReturnValueOnce(pending);
+
+    render(<App />);
+    await user.type(screen.getByRole('textbox', { name: /search/i }), 'Thriller{Enter}');
+    expect(screen.queryByText(/Searching for/)).not.toBeNull();
+
+    await act(async () => {
+      fail(new Error('offline'));
+    });
+
+    expect(screen.queryByText(/Searching for/)).toBeNull();
+    expect(screen.queryByText(/Couldn't reach iTunes/)).not.toBeNull();
+  });
 });
