@@ -8,11 +8,13 @@ import RotateOverlay from '../RotateOverlay/RotateOverlay';
 import './App.css';
 import MusicApi from '../../util/MusicApi';
 import getSearchMessage from '../../util/searchMessage';
+import createLatestGuard from '../../util/latestGuard';
 
 function App() {
   const [searchResults, setSearchResults] = useState([]);
   const [lastSearchTerm, setLastSearchTerm] = useState('');
   const [searchFailed, setSearchFailed] = useState(false);
+  const searchGuard = useRef(createLatestGuard());
 
   const [playlistName, setPlaylistName] = useState('New Playlist');
   const [playlistTracks, setPlaylistTracks] = useState([]);
@@ -115,13 +117,16 @@ function App() {
 
   function search(term) {
     const trimmedTerm = term.trim();
+    const isLatest = searchGuard.current();
     setSearchFailed(false);
     MusicApi.search(term)
       .then((results) => {
+        if (!isLatest()) return;
         setSearchResults(results);
         setLastSearchTerm(trimmedTerm);
       })
       .catch(() => {
+        if (!isLatest()) return;
         setSearchResults([]);
         setLastSearchTerm('');
         setSearchFailed(true);
