@@ -134,6 +134,9 @@ function App() {
   }
 
   function refreshResults() {
+    // Taking a new search number marks any search still loading as stale,
+    // so its results are ignored when they arrive.
+    searchGuard.current();
     setSearchResults([]);
     setLastSearchTerm('');
     setSearchFailed(false);
