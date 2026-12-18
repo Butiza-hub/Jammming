@@ -163,9 +163,16 @@ function App() {
 
     audioRef.current.pause();
     audioRef.current.src = track.previewUrl;
-    audioRef.current.play();
+    const attempt = audioRef.current.play();
     setPlayingTrackId(track.id);
     audioRef.current.onended = () => setPlayingTrackId(null);
+
+    // If the preview can't play, stop showing it as playing. When the user
+    // switches tracks, the browser cancels the old track's play() with an
+    // error, so only reset if this track is still the one marked as playing.
+    attempt?.catch(() => {
+      setPlayingTrackId((current) => (current === track.id ? null : current));
+    });
   }
 
   function enterFullscreen() {
