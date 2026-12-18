@@ -9,6 +9,11 @@ import './App.css';
 import MusicApi from '../../util/MusicApi';
 import getSearchMessage from '../../util/searchMessage';
 import createLatestGuard from '../../util/latestGuard';
+import {
+  loadCurrentPlaylist,
+  saveCurrentPlaylist,
+  loadSavedPlaylists,
+} from '../../util/playlistStorage';
 
 function App() {
   const [searchResults, setSearchResults] = useState([]);
@@ -17,12 +22,11 @@ function App() {
   const [searchingFor, setSearchingFor] = useState(null);
   const searchGuard = useRef(createLatestGuard());
 
-  const [playlistName, setPlaylistName] = useState('New Playlist');
-  const [playlistTracks, setPlaylistTracks] = useState([]);
+  const [initialPlaylist] = useState(loadCurrentPlaylist);
+  const [playlistName, setPlaylistName] = useState(initialPlaylist.name);
+  const [playlistTracks, setPlaylistTracks] = useState(initialPlaylist.tracks);
 
-  const [savedPlaylists, setSavedPlaylists] = useState(
-    () => JSON.parse(localStorage.getItem('savedPlaylists')) || []
-  );
+  const [savedPlaylists, setSavedPlaylists] = useState(loadSavedPlaylists);
 
   const [playingTrackId, setPlayingTrackId] = useState(null);
   const audioRef = useRef(new Audio());
@@ -172,6 +176,10 @@ function App() {
       el.webkitRequestFullscreen();
     }
   }
+
+  useEffect(() => {
+    saveCurrentPlaylist({ name: playlistName, tracks: playlistTracks });
+  }, [playlistName, playlistTracks]);
 
   useEffect(() => {
     function handleFullscreenChange() {
