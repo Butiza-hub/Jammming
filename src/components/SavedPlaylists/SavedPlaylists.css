@@ -21,6 +21,31 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding-right: 0.35rem;
+}
+
+/* Chrome, Edge and Safari. To make the bar thinner or thicker,
+   change the width number below. */
+.SavedPlaylists-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.SavedPlaylists-list::-webkit-scrollbar-track {
+  background: #2A4A43;
+  border-radius: 3px;
+}
+
+.SavedPlaylists-list::-webkit-scrollbar-thumb {
+  background-color: #E4A339;
+  border-radius: 3px;
+}
+
+/* Firefox ignores the rules above and uses its own thin scroll bar. */
+@supports (-moz-appearance: none) {
+  .SavedPlaylists-list {
+    scrollbar-width: thin;
+    scrollbar-color: #E4A339 #2A4A43;
+  }
 }
 
 .SavedPlaylists-empty {
